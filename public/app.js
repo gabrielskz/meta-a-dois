@@ -276,9 +276,9 @@ function paint(n, on) {
     cell.classList.remove('pop');
     void cell.offsetWidth;
     cell.classList.add('pop');
-    toast(`${money(n)} guardados`, 'Desfazer', () => paint(n, false));
+    toast(`${money(n)} ${n === 1 ? 'guardado' : 'guardados'}`, 'Desfazer', () => paint(n, false));
   } else {
-    toast(`${money(n)} tirados da cartela`);
+    toast(`${money(n)} ${n === 1 ? 'tirado' : 'tirados'} da cartela`);
   }
 
   // Toques seguidos no mesmo número são gravados na ordem em que foram feitos.
