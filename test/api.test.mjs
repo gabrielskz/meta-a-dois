@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { api, login } from '../lib/api.mjs';
+import { LOGIN_MAX_FAILURES, api, login } from '../lib/api.mjs';
 import { memoryStore } from '../lib/memory-store.mjs';
 import { GOAL_EACH, GOAL_TOTAL, history, leader, sum } from '../public/challenge.js';
 
@@ -15,7 +15,7 @@ const call = (method, path, body, cookie) =>
 async function setup() {
   const store = memoryStore();
   let clock = 1000;
-  const reply = await login(call('POST', '/api/login', { password }), { password });
+  const reply = await login(call('POST', '/api/login', { password }), { store, password });
   const cookie = reply.headers.get('set-cookie').split(';')[0];
   const send = async (method, path, body) => {
     const res = await api(call(method, path, body, cookie), { store, password, now: () => clock++ });
@@ -40,7 +40,7 @@ test('soma, líder, empate e histórico', () => {
 
 test('senha errada, sem cookie ou com cookie falso não entra', async () => {
   for (const wrong of ['x', '', 5, null]) {
-    const res = await login(call('POST', '/api/login', { password: wrong }), { password });
+    const res = await login(call('POST', '/api/login', { password: wrong }), { store: memoryStore(), password });
     assert.equal(res.status, 401);
     assert.equal(res.headers.get('set-cookie'), null);
   }
@@ -51,12 +51,12 @@ test('senha errada, sem cookie ou com cookie falso não entra', async () => {
 });
 
 test('sem senha configurada o app não abre para ninguém', async () => {
-  assert.equal((await login(call('POST', '/api/login', { password: '' }), {})).status, 500);
+  assert.equal((await login(call('POST', '/api/login', { password: '' }), { store: memoryStore() })).status, 500);
   assert.equal((await api(call('GET', '/api/state'), { store: memoryStore() })).status, 500);
 });
 
 test('o celular põe maiúscula sozinho e a senha ainda funciona; cookie é protegido', async () => {
-  const res = await login(call('POST', '/api/login', { password: ' SENHA-boa-123 ' }), { password });
+  const res = await login(call('POST', '/api/login', { password: ' SENHA-boa-123 ' }), { store: memoryStore(), password });
   assert.equal(res.status, 200);
   assert.match(res.headers.get('set-cookie'), /HttpOnly.*SameSite=Lax.*Secure/);
 });
@@ -102,4 +102,17 @@ test('nomes: arruma espaços, limita tamanho e exige os dois', async () => {
   assert.equal((await send('PUT', '/api/names', { a: 'Eu', b: '  ' })).status, 400);
   const ok = await send('PUT', '/api/names', { a: '  Meu   amor ', b: 'x'.repeat(50) });
   assert.deepEqual(ok.body.names, { a: 'Meu amor', b: 'x'.repeat(20) });
+});
+
+test('erros demais travam a entrada até a próxima janela, sem derrubar quem já entrou', async () => {
+  const { store, send } = await setup();
+  let time = 0;
+  const attempt = async (guess) => (await login(call('POST', '/api/login', { password: guess }), { store, password, now: () => time })).status;
+  for (let i = 0; i < LOGIN_MAX_FAILURES; i++) assert.equal(await attempt('x'), 401);
+  assert.equal(await attempt(password), 429);
+  assert.equal((await send('GET', '/api/state')).status, 200);
+  time += 10 * 60 * 1000;
+  assert.equal(await attempt(password), 200);
+  assert.equal(await attempt('x'), 401);
+  assert.equal([...store.data.keys()].filter((k) => k.startsWith('falhas/')).length, 1);
 });

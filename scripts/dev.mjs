@@ -20,7 +20,7 @@ createServer(async (req, res) => {
     const chunks = [];
     for await (const chunk of req) chunks.push(chunk);
     const request = new Request(url, { method: req.method, headers: req.headers, body: chunks.length ? Buffer.concat(chunks) : undefined });
-    const reply = url.pathname === '/api/login' ? await login(request, { password }) : await api(request, { store, password });
+    const reply = url.pathname === '/api/login' ? await login(request, { store, password }) : await api(request, { store, password });
     res.writeHead(reply.status, Object.fromEntries(reply.headers));
     return res.end(await reply.text());
   }

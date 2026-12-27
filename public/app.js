@@ -102,7 +102,7 @@ function askPassword() {
       await request('POST', '/api/login', { password: data.get('password') });
     } catch (error) {
       if (error.status === 401) error.userMessage = 'Senha errada. Confira e tente de novo.';
-      if (error.status === 429) error.userMessage = 'Muitas tentativas. Espere um minuto e tente de novo.';
+      if (error.status === 429) error.userMessage = 'Muitas tentativas erradas. Espere 10 minutos e tente de novo.';
       throw error;
     }
     await start();
