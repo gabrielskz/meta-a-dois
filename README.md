@@ -12,6 +12,10 @@ Site estático em `public/`, sem etapa de build, e duas funções do Netlify em 
 
 A senha fica na variável de ambiente `SENHA_DO_CASAL`, no painel do Netlify. Para trocá-la, mude a variável e publique de novo; todos os aparelhos precisam entrar outra vez.
 
+## Publicar
+
+Cada mudança enviada para a branch `main` é publicada pelo Netlify em https://cartela-do-casal-40200.netlify.app.
+
 ## Rodar no computador
 
 ```sh
