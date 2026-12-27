@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Meta a dois</title>
+  <meta name="description" content="Desafio do casal: R$ 40.200 em 2027, um número de cada vez.">
+  <meta name="theme-color" content="#0f3a3b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Meta a dois">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon-192.png">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="preload" href="/fonts/montserrat.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <svg width="0" height="0" hidden>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20.5 4.2 12.9a5 5 0 0 1 7.1-7.1l.7.8.7-.8a5 5 0 0 1 7.1 7.1z" fill="currentColor" stroke="var(--ink)" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+    <symbol id="i-crown" viewBox="0 0 24 24"><path d="M4 18 2.8 7.5l5 4L12 4.5l4.2 7 5-4L20 18z" fill="var(--gold)" stroke="var(--ink)" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h9m5 0h2M4 17h2m5 0h9" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="15.5" cy="7" r="2.6" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="8.5" cy="17" r="2.6" fill="none" stroke="currentColor" stroke-width="2.4"/></symbol>
+    <symbol id="i-window" viewBox="0 0 24 24"><rect x="4" y="3.5" width="16" height="17" rx="2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 3.5v17M4 12h16" stroke="currentColor" stroke-width="2.2"/></symbol>
+  </svg>
+
+  <main id="gate" class="gate" hidden></main>
+
+  <div id="app" hidden>
+    <header class="top">
+      <p class="brand">Meta a dois</p>
+      <button id="open-settings" class="icon-btn" type="button" aria-label="Ajustes"><svg><use href="#i-gear"/></svg></button>
+    </header>
+
+    <p id="offline" class="offline" role="status" hidden>Sem conexão agora. Mostrando o último progresso carregado.</p>
+
+    <main>
+      <section id="view-both" class="view" aria-label="Nossa meta">
+        <div class="scene" id="scene"></div>
+        <div class="total">
+          <h1><span id="total-saved">R$ 0</span> <small>de R$ 40.200</small></h1>
+          <div class="bar bar-joint" role="img" id="joint-bar"><i class="fill-a"></i><i class="fill-b"></i></div>
+          <p id="total-left"></p>
+        </div>
+
+        <section class="board-score" aria-labelledby="score-title">
+          <h2 id="score-title">Quem tá na <em>frente?</em></h2>
+          <div class="racer" data-who="a"><p><svg class="heart"><use href="#i-heart"/></svg><b data-name="a"></b><svg class="crown" role="img" aria-label="na frente"><use href="#i-crown"/></svg><span data-sum="a"></span></p><div class="bar"><i class="fill-a"></i></div></div>
+          <div class="racer" data-who="b"><p><svg class="heart"><use href="#i-heart"/></svg><b data-name="b"></b><svg class="crown" role="img" aria-label="na frente"><use href="#i-crown"/></svg><span data-sum="b"></span></p><div class="bar"><i class="fill-b"></i></div></div>
+          <p id="gap" class="gap"></p>
+        </section>
+
+        <section class="log" aria-labelledby="log-title">
+          <h2 id="log-title">Últimos guardados</h2>
+          <ol id="log"></ol>
+          <p id="log-empty">Ninguém pintou ainda. Guardou R$ 10? Abra a sua cartela e pinte o 10.</p>
+          <button id="log-more" class="btn btn-quiet" type="button" hidden>Ver todos</button>
+        </section>
+      </section>
+
+      <section id="view-person" class="view" aria-labelledby="person-title" hidden>
+        <div class="person-head">
+          <h1 id="person-title"></h1>
+          <p class="person-sum"><b id="person-sum"></b> <span>de R$ 20.100</span></p>
+          <div class="bar"><i id="person-fill"></i></div>
+          <p id="person-note"></p>
+        </div>
+        <div id="grid" class="grid" role="group" aria-label="Cartela de 1 a 200"></div>
+      </section>
+    </main>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden><span></span><button type="button" hidden></button></div>
+
+    <nav class="tabs" aria-label="Abas">
+      <button type="button" data-tab="both"><svg><use href="#i-window"/></svg><span>Nossa meta</span></button>
+      <button type="button" data-tab="a"><svg><use href="#i-heart"/></svg><span data-name="a"></span></button>
+      <button type="button" data-tab="b"><svg><use href="#i-heart"/></svg><span data-name="b"></span></button>
+    </nav>
+  </div>
+
+  <dialog id="settings" aria-labelledby="settings-title">
+    <form id="settings-form">
+      <h2 id="settings-title">Ajustes</h2>
+      <label>Cartela azul<input name="a" maxlength="20" required autocomplete="off"></label>
+      <label>Cartela amarela<input name="b" maxlength="20" required autocomplete="off"></label>
+      <fieldset><legend>Quem usa este celular?</legend>
+        <label class="choice choice-a"><input type="radio" name="me" value="a"><span data-name="a"></span></label>
+        <label class="choice choice-b"><input type="radio" name="me" value="b"><span data-name="b"></span></label>
+      </fieldset>
+      <p class="error" role="alert" hidden></p>
+      <div class="row"><button class="btn btn-quiet" type="button" id="close-settings">Cancelar</button><button class="btn" type="submit">Salvar</button></div>
+    </form>
+  </dialog>
+  <noscript>Este app precisa de JavaScript ligado no navegador.</noscript>
+</body>
+</html>
