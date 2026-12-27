@@ -35,6 +35,7 @@ function person(who, x) {
     ...(who === 'b' ? [el('path', { d: 'M-31 262c-6-30-4-62 31-62s37 32 31 62q-31 10-62 0z', fill: 'var(--hair)', ...line })] : []),
     el('circle', { cx: 0, cy: 230, r: 27, fill: 'var(--paper)', ...line }),
     ...(who === 'b' ? [el('path', { d: 'M-27 228c2-34 52-34 54 0-14-2-24-8-29-17-4 9-13 15-25 17z', fill: 'var(--hair)', ...line })] : []),
+    ...(who === 'a' ? [el('path', { d: 'M-27 232c-7-26 4-39 20-38 3-4 8-5 12-4-1 2-1 3 0 4 17 0 27 14 22 38-4-4-6-9-6-15-8 1-14-1-19-6-5 5-13 7-22 6-1 6-3 11-7 15z', fill: 'var(--hair)', ...line })] : []),
     el('path', { d: 'M-15 227q5-6 10 0M5 227q5-6 10 0', fill: 'none', ...line }),
     el('path', { class: 'mouth-open', d: 'M-10 236h20q-2 12-10 12t-10-12z', fill: 'var(--ink)', ...line, 'stroke-width': 2 }),
     el('path', { class: 'mouth-soft', d: 'M-8 238q8 7 16 0', fill: 'none', ...line }),
